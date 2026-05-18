@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FaceIt — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ========================= */
+/* ROOT */
+/* ========================= */
+:root {
+  --bg:       #0d1117;
+  --surface:  #161b22;
+  --card:     #1c2330;
+  --border:   #30363d;
+  --sage:     #7aab72;
+  --deep:     #4a7a42;
+  --gold:     #e8c97a;
+  --text:     #e6edf3;
+  --muted:    #8b949e;
+  --danger:   #f85149;
+  --success:  #3fb950;
+  --warn:     #d29922;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ========================= */
+/* LOGIN SCREEN */
+/* ========================= */
+#loginScreen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  flex-direction: column;
+  gap: 0;
+}
+
+.login-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 52px 44px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  animation: fadeUp 0.5s ease;
+}
+
+.login-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem;
+  color: var(--sage);
+  margin-bottom: 6px;
+}
+
+.login-sub {
+  font-size: 0.78rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 40px;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 14px 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  margin-bottom: 14px;
+  outline: none;
+  transition: 0.3s;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+.login-box input::placeholder { letter-spacing: 1px; color: var(--muted); }
+
+.login-box input:focus { border-color: var(--sage); }
+
+.login-btn {
+  width: 100%;
+  padding: 15px;
+  background: var(--deep);
+  border: none;
+  border-radius: 40px;
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-top: 6px;
+}
+
+.login-btn:hover { background: var(--sage); }
+
+.login-err {
+  margin-top: 14px;
+  color: var(--danger);
+  font-size: 0.88rem;
+  min-height: 20px;
+}
+
+/* ========================= */
+/* ADMIN LAYOUT */
+/* ========================= */
+#adminPanel { display: none; min-height: 100vh; }
+
+header.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 40px;
+  background: rgba(13,17,23,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--sage);
+}
+
+.admin-logo span {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-top: -4px;
+}
+
+.logout-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 20px;
+  border-radius: 40px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  transition: 0.3s;
+}
+
+.logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+/* ========================= */
+/* TABS */
+/* ========================= */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  padding: 20px 40px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.tab {
+  padding: 12px 24px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: 0.2s;
+}
+
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--sage); border-bottom-color: var(--sage); }
+
+/* ========================= */
+/* MAIN CONTENT */
+/* ========================= */
+.main { padding: 36px 40px; max-width: 1400px; margin: auto; }
+
+/* ========================= */
+/* STAT CARDS */
+/* ========================= */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px 28px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.4s ease both;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 3px;
+  background: var(--accent, var(--sage));
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ========================= */
+/* SECTION TITLE */
+/* ========================= */
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: var(--text);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-title small {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ========================= */
+/* FILTER BAR */
+/* ========================= */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-bar input,
+.filter-bar select {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  padding: 10px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  outline: none;
+  transition: 0.2s;
+}
+
+.filter-bar input:focus,
+.filter-bar select:focus { border-color: var(--sage); }
+
+.filter-bar select option { background: var(--card); }
+
+/* ========================= */
+/* ORDERS TABLE */
+/* ========================= */
+.orders-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  padding: 14px 20px;
+  background: var(--surface);
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: 0.2s;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface); }
+
+tbody td {
+  padding: 16px 20px;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+.order-id {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  color: var(--sage);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* STATUS BADGE */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-processing { background: rgba(210,153,34,0.15); color: var(--warn); }
+.badge-packed     { background: rgba(122,171,114,0.15); color: var(--sage); }
+.badge-shipped    { background: rgba(56,139,253,0.15);  color: #58a6ff; }
+.badge-delivered  { background: rgba(63,185,80,0.15);   color: var(--success); }
+.badge-cancelled  { background: rgba(248,81,73,0.15);   color: var(--danger); }
+
+/* STATUS SELECT in table */
+.status-select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 6px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+  outline: none;
+}
+
+/* ========================= */
+/* MONTHLY EARNINGS */
+/* ========================= */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.month-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px 26px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.month-card:hover {
+  border-color: var(--sage);
+  transform: translateY(-3px);
+}
+
+.month-card.current-month {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, var(--card), #1e1a0e);
+}
+
+.month-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.month-name .year-tag {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.month-stats { display: flex; flex-direction: column; gap: 10px; }
+
+.month-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+}
+
+.month-row span:first-child { color: var(--muted); }
+.month-row span:last-child  { font-weight: 600; }
+
+.month-total {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.month-total-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.month-total-val   { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--gold); }
+
+/* ========================= */
+/* EMPTY STATE */
+/* ========================= */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+
+.empty-state .icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+.empty-state p { font-size: 0.95rem; }
+
+/* ========================= */
+/* TAB PANELS */
+/* ========================= */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeUp 0.3s ease; }
+
+/* ========================= */
+/* ANIMATIONS */
+/* ========================= */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ========================= */
+/* TOAST */
+/* ========================= */
+#adminToast {
+  position: fixed;
+  bottom: 30px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--sage);
+  color: var(--text);
+  padding: 12px 24px;
+  border-radius: 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s;
+  z-index: 5000;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+#adminToast.show { opacity: 1; }
+
+/* ========================= */
+/* DETAIL DRAWER */
+/* ========================= */
+#drawer {
+  position: fixed;
+  top: 0; right: -500px;
+  width: 460px;
+  height: 100vh;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  z-index: 3000;
+  padding: 32px 30px;
+  overflow-y: auto;
+  transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: -20px 0 60px rgba(0,0,0,0.4);
+}
+
+#drawer.open { right: 0; }
+
+#drawerOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 2999;
+}
+
+.drawer-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drawer-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.drawer-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.drawer-row:last-child { border-bottom: none; }
+.drawer-row .label { color: var(--muted); }
+.drawer-row .val   { font-weight: 600; max-width: 60%; text-align: right; }
+
+/* ========================= */
+/* MOBILE */
+/* ========================= */
+@media (max-width: 768px) {
+  .main { padding: 24px 16px; }
+  header.admin-header { padding: 16px 20px; }
+  .tab-bar { padding: 16px 20px 0; gap: 0; }
+  .tab { padding: 10px 14px; font-size: 0.82rem; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-value { font-size: 1.6rem; }
+  #drawer { width: 100%; right: -100%; }
+  thead th:nth-child(4),
+  tbody td:nth-child(4) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">FaceIt</div>
+    <div class="login-sub">Admin Access</div>
+    <input type="password" id="adminPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()">
+    <button class="login-btn" onclick="login()">Enter Dashboard</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+
+  <!-- HEADER -->
+  <header class="admin-header">
+    <div class="admin-logo">
+      FaceIt
+      <span>Admin Dashboard</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </header>
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('overview')">Overview</button>
+    <button class="tab" onclick="switchTab('orders')">All Orders</button>
+    <button class="tab" onclick="switchTab('earnings')">Monthly Earnings</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ======== OVERVIEW ======== -->
+    <div class="tab-panel active" id="tab-overview">
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="section-title">
+        Recent Orders <small>Last 10</small>
+      </div>
+
+      <div class="orders-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentOrdersTbody"></tbody>
+        </table>
+        <div class="empty-state" id="recentEmpty" style="display:none;">
+          <div class="icon">📭</div>
+          <p>No orders yet. They'll show up here once placed.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ======== ALL ORDERS ======== -->
+    <div class="tab-panel" id="tab-orders">
+
+      <div class="section-title">
+        All Orders
+        <button onclick="clearAllOrders()" style="background:none;border:1px solid rgba(248,81,73,0.4);color:var(--danger);padding:8px 18px;border-radius:20px;cursor:pointer;font-size:0.8rem;font-family:inherit;font-weight:600;">
+          🗑 Clear All
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Search by name, phone, order ID…" oninput="renderAllOrders()" style="flex:1; min-width:200px;">
+        <select id="statusFilter" onchange="renderAllOrders()">
+          <option value="">All Statuses</option>
+          <option>Processing</option>
+          <option>Packed</option>
+          <option>Shipped</option>
+          <option>Delivered</option>
+          <option>Cancelled</option>
+        </select>
+        <select id="modeFilter" onchange="renderAllOrders()">
+          <option value="">All Types</option>
+          <option value="delivery">Delivery</option>
+          <option value="pickup">Pickup</option>
+        </select>
+      </div>
+
+      <div class="orders-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Amount</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="allOrdersTbody"></tbody>
+        </table>
+        <div class="empty-state" id="allEmpty" style="display:none;">
+          <div class="icon">🔍</div>
+          <p>No orders match your search.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ======== EARNINGS ======== -->
+    <div class="tab-panel" id="tab-earnings">
+
+      <div class="section-title" id="earningsTitle">
+        Monthly Earnings
+      </div>
+
+      <div class="month-grid" id="monthGrid"></div>
+
+      <div class="empty-state" id="earningsEmpty" style="display:none;">
+        <div class="icon">💰</div>
+        <p>No earnings data yet.</p>
+      </div>
+
+    </div>
+
+  </div><!-- /main -->
+
+</div><!-- /adminPanel -->
+
+<!-- ORDER DETAIL DRAWER -->
+<div id="drawerOverlay" onclick="closeDrawer()"></div>
+<div id="drawer">
+  <div class="drawer-title">
+    Order Details
+    <button class="drawer-close" onclick="closeDrawer()">×</button>
+  </div>
+  <div id="drawerContent"></div>
+</div>
+
+<!-- TOAST -->
+<div id="adminToast"></div>
+
+<script>
+/* ========================= */
+/* AUTH */
+/* ========================= */
+
+const ADMIN_PASS = 'faceit2024'; // ← Change this password
+
+function login() {
+  const pass = document.getElementById('adminPass').value;
+  const err  = document.getElementById('loginErr');
+
+  if (pass === ADMIN_PASS) {
+    sessionStorage.setItem('fi_admin', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display  = 'block';
+    initDashboard();
+  } else {
+    err.textContent = 'Incorrect password. Try again.';
+    document.getElementById('adminPass').value = '';
+    setTimeout(() => err.textContent = '', 3000);
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('fi_admin');
+  location.reload();
+}
+
+/* Auto-login if session active */
+if (sessionStorage.getItem('fi_admin') === '1') {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display  = 'block';
+}
+
+/* ========================= */
+/* DATA */
+/* ========================= */
+
+function getOrders() {
+  return Object.values(JSON.parse(localStorage.getItem('faceit_orders') || '{}'));
+}
+
+function saveOrders(obj) {
+  localStorage.setItem('faceit_orders', JSON.stringify(obj));
+}
+
+/* ========================= */
+/* TABS */
+/* ========================= */
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const tabs = ['overview','orders','earnings'];
+    t.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'tab-' + name);
+  });
+
+  if (name === 'overview')  renderOverview();
+  if (name === 'orders')    renderAllOrders();
+  if (name === 'earnings')  renderEarnings();
+}
+
+/* ========================= */
+/* INIT */
+/* ========================= */
+
+function initDashboard() {
+  renderOverview();
+  seedDemoOrders(); // Comment this out after testing
+}
+
+/* ========================= */
+/* SEED DEMO DATA (remove after real orders come in) */
+/* ========================= */
+
+function seedDemoOrders() {
+  const existing = getOrders();
+  if (existing.length > 0) return; // Don't seed if orders exist
+
+  const demos = [
+    { id:'FI-DEMO01', name:'Priya Rajan',     phone:'9876543210', items:['Skin Glow Facewash x1','Beetroot Lip Balm x2'], total:709,  mode:'delivery', address:'12, Anna Nagar, Chennai', status:'Delivered', placedAt:'01/05/2025, 10:30 AM' },
+    { id:'FI-DEMO02', name:'Suba Lakshmi',    phone:'9865432100', items:['Hair Growth Mask x1','32 Herbs Hair Oil x1'],  total:388+80, mode:'delivery', address:'45, T Nagar, Chennai',    status:'Shipped',   placedAt:'04/05/2025, 2:15 PM' },
+    { id:'FI-DEMO03', name:'Kavitha M',       phone:'9754321098', items:['ABC Soap Bar x3'],                              total:297,  mode:'pickup',   address:'Self Pickup',              status:'Delivered', placedAt:'08/05/2025, 11:00 AM' },
+    { id:'FI-DEMO04', name:'Anitha Devi',     phone:'9643210987', items:['Glow Starter Kit x1'],                         total:979,  mode:'delivery', address:'7, Velachery, Chennai',    status:'Processing',placedAt:'12/05/2025, 5:45 PM' },
+    { id:'FI-DEMO05', name:'Meena S',         phone:'9532109876', items:['Lip Scrub x1','Coffee Lip Balm x1'],           total:254+80,mode:'delivery', address:'23, Adyar, Chennai',       status:'Packed',    placedAt:'15/05/2025, 9:00 AM' },
+    { id:'FI-DEMO06', name:'Revathi K',       phone:'9421098765', items:['Neem Soap Bar x2','De-Tan Soap Bar x1'],       total:265,  mode:'pickup',   address:'Self Pickup',              status:'Delivered', placedAt:'02/04/2025, 3:30 PM' },
+    { id:'FI-DEMO07', name:'Deepika R',       phone:'9310987654', items:['Rosemary Hair Spray x1'],                      total:250,  mode:'delivery', address:'88, Porur, Chennai',       status:'Delivered', placedAt:'18/04/2025, 12:00 PM' },
+    { id:'FI-DEMO08', name:'Saranya P',       phone:'9209876543', items:['Wax Powder x1','Raspberry Lip Balm x2'],       total:399,  mode:'pickup',   address:'Self Pickup',              status:'Delivered', placedAt:'22/04/2025, 4:00 PM' },
+  ];
+
+  const obj = {};
+  demos.forEach(d => obj[d.id] = d);
+  localStorage.setItem('faceit_orders', JSON.stringify(obj));
+}
+
+/* ========================= */
+/* OVERVIEW */
+/* ========================= */
+
+function renderOverview() {
+  const orders = getOrders();
+  const now    = new Date();
+  const thisMonth = orders.filter(o => {
+    const d = parseDate(o.placedAt);
+    return d && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+
+  const totalRevenue  = orders.reduce((s, o) => s + (o.total || 0), 0);
+  const monthRevenue  = thisMonth.reduce((s, o) => s + (o.total || 0), 0);
+  const totalOrders   = orders.length;
+  const pending       = orders.filter(o => ['Processing','Packed','Shipped'].includes(o.status)).length;
+
+  const statsGrid = document.getElementById('statsGrid');
+  statsGrid.innerHTML = `
+    <div class="stat-card" style="--accent:var(--gold); animation-delay:0s">
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-value">₹${totalRevenue.toLocaleString('en-IN')}</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card" style="--accent:var(--sage); animation-delay:0.05s">
+      <div class="stat-label">This Month</div>
+      <div class="stat-value">₹${monthRevenue.toLocaleString('en-IN')}</div>
+      <div class="stat-sub">${now.toLocaleString('en-IN',{month:'long'})}</div>
+    </div>
+    <div class="stat-card" style="--accent:#58a6ff; animation-delay:0.1s">
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value">${totalOrders}</div>
+      <div class="stat-sub">Lifetime</div>
+    </div>
+    <div class="stat-card" style="--accent:var(--warn); animation-delay:0.15s">
+      <div class="stat-label">Pending</div>
+      <div class="stat-value">${pending}</div>
+      <div class="stat-sub">To fulfill</div>
+    </div>
+  `;
+
+  const recent = [...orders].sort((a, b) => {
+    return (parseDate(b.placedAt) || 0) - (parseDate(a.placedAt) || 0);
+  }).slice(0, 10);
+
+  const tbody    = document.getElementById('recentOrdersTbody');
+  const emptyDiv = document.getElementById('recentEmpty');
+
+  if (recent.length === 0) {
+    tbody.innerHTML = '';
+    emptyDiv.style.display = 'block';
+    return;
+  }
+
+  emptyDiv.style.display = 'none';
+  tbody.innerHTML = recent.map(o => `
+    <tr onclick="openDrawer('${o.id}')" style="cursor:pointer;">
+      <td><span class="order-id">${o.id}</span></td>
+      <td>${o.name}</td>
+      <td style="color:var(--gold); font-weight:600;">₹${(o.total||0).toLocaleString('en-IN')}</td>
+      <td>${o.mode === 'pickup' ? '🏠 Pickup' : '🚚 Delivery'}</td>
+      <td style="color:var(--muted); font-size:0.82rem;">${o.placedAt}</td>
+      <td><span class="badge badge-${o.status?.toLowerCase()}">${o.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+/* ========================= */
+/* ALL ORDERS */
+/* ========================= */
+
+function renderAllOrders() {
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const statusF = document.getElementById('statusFilter')?.value || '';
+  const modeF   = document.getElementById('modeFilter')?.value || '';
+
+  let orders = getOrders().sort((a, b) =>
+    (parseDate(b.placedAt) || 0) - (parseDate(a.placedAt) || 0)
+  );
+
+  if (search) orders = orders.filter(o =>
+    o.name?.toLowerCase().includes(search) ||
+    o.phone?.includes(search) ||
+    o.id?.toLowerCase().includes(search)
+  );
+  if (statusF) orders = orders.filter(o => o.status === statusF);
+  if (modeF)   orders = orders.filter(o => o.mode === modeF);
+
+  const tbody    = document.getElementById('allOrdersTbody');
+  const emptyDiv = document.getElementById('allEmpty');
+
+  if (orders.length === 0) {
+    tbody.innerHTML = '';
+    emptyDiv.style.display = 'block';
+    return;
+  }
+
+  emptyDiv.style.display = 'none';
+  tbody.innerHTML = orders.map(o => `
+    <tr>
+      <td><span class="order-id">${o.id}</span></td>
+      <td>${o.name}</td>
+      <td style="font-size:0.85rem; color:var(--muted);">${o.phone}</td>
+      <td style="color:var(--gold); font-weight:600;">₹${(o.total||0).toLocaleString('en-IN')}</td>
+      <td>${o.mode === 'pickup' ? '🏠 Pickup' : '🚚 Delivery'}</td>
+      <td style="color:var(--muted); font-size:0.82rem;">${o.placedAt}</td>
+      <td>
+        <select class="status-select" onchange="updateStatus('${o.id}', this.value)">
+          ${['Processing','Packed','Shipped','Delivered','Cancelled'].map(s =>
+            `<option ${o.status===s?'selected':''}>${s}</option>`
+          ).join('')}
+        </select>
+      </td>
+      <td style="display:flex; gap:6px; align-items:center;">
+        <button onclick="openDrawer('${o.id}')" style="background:none;border:1px solid var(--border);color:var(--sage);padding:6px 14px;border-radius:20px;cursor:pointer;font-size:0.8rem;font-family:inherit;">
+          View
+        </button>
+        <button onclick="deleteOrder('${o.id}')" style="background:none;border:1px solid rgba(248,81,73,0.3);color:var(--danger);padding:6px 10px;border-radius:20px;cursor:pointer;font-size:0.85rem;font-family:inherit;" title="Delete order">
+          🗑
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ========================= */
+/* MONTHLY EARNINGS */
+/* ========================= */
+
+function renderEarnings() {
+  const orders  = getOrders();
+  const now     = new Date();
+  const map     = {};
+
+  orders.forEach(o => {
+    const d = parseDate(o.placedAt);
+    if (!d) return;
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    if (!map[key]) map[key] = { orders:[], total:0, delivered:0, pending:0 };
+    map[key].orders.push(o);
+    map[key].total += o.total || 0;
+    if (o.status === 'Delivered') map[key].delivered += o.total || 0;
+    else if (['Processing','Packed','Shipped'].includes(o.status)) map[key].pending += o.total || 0;
+  });
+
+  const keys = Object.keys(map).sort((a,b) => b.localeCompare(a));
+
+  const grid     = document.getElementById('monthGrid');
+  const emptyDiv = document.getElementById('earningsEmpty');
+
+  if (keys.length === 0) {
+    grid.innerHTML = '';
+    emptyDiv.style.display = 'block';
+    return;
+  }
+
+  emptyDiv.style.display = 'none';
+
+  const currentKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  grid.innerHTML = keys.map(key => {
+    const [yr, mo] = key.split('-');
+    const mName    = monthNames[parseInt(mo)-1];
+    const data     = map[key];
+    const isCurrent = key === currentKey;
+
+    return `
+      <div class="month-card ${isCurrent ? 'current-month' : ''}">
+        <div class="month-name">
+          ${mName} ${isCurrent ? '<span style="font-size:0.7rem;background:var(--gold);color:#000;padding:3px 10px;border-radius:20px;font-family:DM Sans;font-weight:700;">Current</span>' : ''}
+          <span class="year-tag">${yr}</span>
+        </div>
+        <div class="month-stats">
+          <div class="month-row">
+            <span>Total Orders</span>
+            <span>${data.orders.length}</span>
+          </div>
+          <div class="month-row">
+            <span>Delivered</span>
+            <span style="color:var(--success);">₹${data.delivered.toLocaleString('en-IN')}</span>
+          </div>
+          <div class="month-row">
+            <span>Pending</span>
+            <span style="color:var(--warn);">₹${data.pending.toLocaleString('en-IN')}</span>
+          </div>
+        </div>
+        <div class="month-total">
+          <span class="month-total-label">Month Total</span>
+          <span class="month-total-val">₹${data.total.toLocaleString('en-IN')}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  /* Grand total */
+  const grandTotal = Object.values(map).reduce((s, v) => s + v.total, 0);
+  document.getElementById('earningsTitle').innerHTML = `
+    Monthly Earnings
+    <small>All time: <strong style="color:var(--gold);">₹${grandTotal.toLocaleString('en-IN')}</strong></small>
+  `;
+}
+
+/* ========================= */
+/* UPDATE STATUS */
+/* ========================= */
+
+function updateStatus(orderId, newStatus) {
+  const all = JSON.parse(localStorage.getItem('faceit_orders') || '{}');
+  if (all[orderId]) {
+    all[orderId].status = newStatus;
+    localStorage.setItem('faceit_orders', JSON.stringify(all));
+    showAdminToast(`Status updated → ${newStatus}`);
+  }
+}
+
+/* ========================= */
+/* ORDER DETAIL DRAWER */
+/* ========================= */
+
+function openDrawer(orderId) {
+  const orders = JSON.parse(localStorage.getItem('faceit_orders') || '{}');
+  const o = orders[orderId];
+  if (!o) return;
+
+  const statusColors = {
+    Processing: 'var(--warn)', Packed: 'var(--sage)',
+    Shipped: '#58a6ff', Delivered: 'var(--success)', Cancelled: 'var(--danger)'
+  };
+
+  document.getElementById('drawerContent').innerHTML = `
+    <div class="drawer-row">
+      <span class="label">Order ID</span>
+      <span class="val" style="color:var(--sage);">${o.id}</span>
+    </div>
+    <div class="drawer-row">
+      <span class="label">Customer</span>
+      <span class="val">${o.name}</span>
+    </div>
+    <div class="drawer-row">
+      <span class="label">Phone</span>
+      <span class="val">
+        <a href="https://wa.me/91${o.phone}" target="_blank" style="color:var(--sage); text-decoration:none;">
+          📱 ${o.phone}
+        </a>
+      </span>
+    </div>
+    <div class="drawer-row">
+      <span class="label">Type</span>
+      <span class="val">${o.mode === 'pickup' ? '🏠 Self Pickup' : '🚚 Delivery'}</span>
+    </div>
+    ${o.mode === 'delivery' ? `
+    <div class="drawer-row">
+      <span class="label">Address</span>
+      <span class="val">${o.address}</span>
+    </div>` : ''}
+    <div class="drawer-row">
+      <span class="label">Placed At</span>
+      <span class="val">${o.placedAt}</span>
+    </div>
+    <div class="drawer-row" style="border-bottom: none; padding-bottom:0;">
+      <span class="label">Items</span>
+      <span></span>
+    </div>
+    <div style="background:var(--bg); border-radius:14px; padding:14px 16px; margin:10px 0 16px;">
+      ${(o.items||[]).map(i => `<p style="font-size:0.88rem; color:var(--text); margin-bottom:6px;">• ${i}</p>`).join('')}
+    </div>
+    <div class="drawer-row">
+      <span class="label">Total</span>
+      <span class="val" style="color:var(--gold); font-size:1.1rem;">₹${(o.total||0).toLocaleString('en-IN')}</span>
+    </div>
+    <div class="drawer-row">
+      <span class="label">Status</span>
+      <span class="val">
+        <select class="status-select" onchange="updateStatus('${o.id}', this.value); this.style.color='';" style="font-size:0.9rem;">
+          ${['Processing','Packed','Shipped','Delivered','Cancelled'].map(s =>
+            `<option ${o.status===s?'selected':''}>${s}</option>`
+          ).join('')}
+        </select>
+      </span>
+    </div>
+    <div style="margin-top:24px; display:flex; gap:10px;">
+      <a href="https://wa.me/91${o.phone}?text=Hi%20${encodeURIComponent(o.name)}%2C%20your%20FaceIt%20order%20${o.id}%20is%20now%20${encodeURIComponent(o.status||'updated')}!%20🌿"
+         target="_blank"
+         style="flex:1; display:block; text-align:center; padding:12px; background:var(--deep); color:white; border-radius:40px; text-decoration:none; font-size:0.88rem; font-weight:600;">
+        📲 WhatsApp Customer
+      </a>
+    </div>
+    <div style="margin-top:10px;">
+      <button onclick="deleteOrder('${o.id}', true)" style="width:100%;padding:12px;background:none;border:1px solid rgba(248,81,73,0.35);color:var(--danger);border-radius:40px;cursor:pointer;font-family:inherit;font-size:0.88rem;font-weight:600;">
+        🗑 Delete This Order
+      </button>
+    </div>
+  `;
+
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerOverlay').style.display = 'block';
+}
+
+/* ========================= */
+/* DELETE ORDER */
+/* ========================= */
+
+function deleteOrder(orderId, fromDrawer = false) {
+  showConfirm(
+    'Delete this order?',
+    'This will remove it from your order history and earnings. Cannot be undone.',
+    () => {
+      const all = JSON.parse(localStorage.getItem('faceit_orders') || '{}');
+      delete all[orderId];
+      localStorage.setItem('faceit_orders', JSON.stringify(all));
+      showAdminToast('Order deleted');
+      if (fromDrawer) closeDrawer();
+      renderOverview();
+      renderAllOrders();
+      renderEarnings();
+    }
+  );
+}
+
+function clearAllOrders() {
+  showConfirm(
+    'Clear ALL orders?',
+    'This will permanently delete every order and reset your earnings to zero.',
+    () => {
+      localStorage.removeItem('faceit_orders');
+      showAdminToast('All orders cleared');
+      renderOverview();
+      renderAllOrders();
+      renderEarnings();
+    }
+  );
+}
+
+/* ========================= */
+/* CONFIRM DIALOG */
+/* ========================= */
+
+function showConfirm(title, message, onConfirm) {
+  const existing = document.getElementById('confirmDialog');
+  if (existing) existing.remove();
+
+  const dialog = document.createElement('div');
+  dialog.id = 'confirmDialog';
+  dialog.style.cssText = `
+    position:fixed; inset:0; background:rgba(0,0,0,0.7);
+    z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;
+  `;
+  dialog.innerHTML = `
+    <div style="
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:24px; padding:36px 32px; max-width:380px; width:100%;
+      text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.5);
+      animation: fadeUp 0.25s ease;
+    ">
+      <div style="font-size:2.2rem; margin-bottom:14px;">🗑️</div>
+      <h3 style="font-family:'Playfair Display',serif; font-size:1.3rem; margin-bottom:10px;">${title}</h3>
+      <p style="color:var(--muted); font-size:0.88rem; line-height:1.6; margin-bottom:28px;">${message}</p>
+      <div style="display:flex; gap:10px;">
+        <button onclick="document.getElementById('confirmDialog').remove()"
+          style="flex:1;padding:13px;background:none;border:1px solid var(--border);color:var(--muted);border-radius:40px;cursor:pointer;font-family:inherit;font-size:0.9rem;">
+          Cancel
+        </button>
+        <button id="confirmYesBtn"
+          style="flex:1;padding:13px;background:var(--danger);border:none;color:white;border-radius:40px;cursor:pointer;font-family:inherit;font-size:0.9rem;font-weight:600;">
+          Delete
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(dialog);
+  document.getElementById('confirmYesBtn').onclick = () => {
+    dialog.remove();
+    onConfirm();
+  };
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').style.display = 'none';
+}
+
+/* ========================= */
+/* HELPERS */
+/* ========================= */
+
+function parseDate(str) {
+  if (!str) return null;
+  // "01/05/2025, 10:30 AM" → parse manually
+  try {
+    const [datePart, timePart] = str.split(', ');
+    if (!datePart) return null;
+    const [d, m, y] = datePart.split('/');
+    return new Date(`${y}-${m}-${d}T${timePart || '00:00'}`);
+  } catch { return null; }
+}
+
+function showAdminToast(msg) {
+  const t = document.getElementById('adminToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ========================= */
+/* INIT IF SESSION EXISTS */
+/* ========================= */
+
+if (sessionStorage.getItem('fi_admin') === '1') {
+  initDashboard();
+}
+</script>
+
+</body>
+</html>
